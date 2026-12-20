@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KELAJAK TO'GARAKLARI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#2563EB;--dark:#102A56;--bg:#F5F8FF;--white:#FFFFFF;--text:#172B4D;--muted:#6B7A99;--line:#E3E9F5;--success:#16A36A;--danger:#EF4444;--primary-soft:#E8EFFD;--radius:16px;--shadow:0 1px 2px rgba(16,42,86,.06),0 8px 24px rgba(16,42,86,.06)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5;min-height:100vh;padding:16px}
+.wrap{max-width:620px;margin:0 auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:40px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800}
+.logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#3B82F6,#2563EB);display:grid;place-items:center;color:#fff;font-weight:800}
+.brand small{display:block;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.4px}
+.card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line);padding:18px;margin-bottom:14px}
+.card h2{font-size:16px;font-weight:700;margin-bottom:12px}
+.kv{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:14px;gap:12px}
+.kv:first-of-type{border-top:0}
+.kv span:first-child{color:var(--muted)}
+.role{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--primary-soft);color:var(--primary)}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.input,.select{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:0 14px;outline:none;font:inherit}
+.input:focus,.select:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(37,99,235,.12)}
+.input:read-only{background:var(--bg);color:var(--muted)}
+.field.invalid .input,.field.invalid .select{border-color:var(--danger)}
+.err{color:var(--danger);font-size:12px;margin-top:4px;display:none}
+.field.invalid .err{display:block}
+.btn{height:46px;padding:0 18px;border-radius:12px;background:var(--primary);color:#fff;font-weight:600;border:0;cursor:pointer;box-shadow:0 6px 16px rgba(37,99,235,.28);font:inherit;font-weight:600}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.ghost{background:var(--white);color:var(--text);border:1px solid var(--line);box-shadow:none}
+.btn.sm{height:38px;font-size:14px}
+.code-box{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--primary-soft);border-radius:14px;padding:14px;margin-top:10px}
+.code-box b{font-size:20px;letter-spacing:2px;font-family:ui-monospace,Menlo,monospace}
+.note{color:var(--muted);font-size:13px;margin-top:8px}
+.child{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.child:first-of-type{border-top:0}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font-weight:700;flex:none}
+.hidden{display:none!important}
+.skel{height:120px;border-radius:var(--radius);background:linear-gradient(90deg,#EEF2FA 25%,#F8FAFF 37%,#EEF2FA 63%);background-size:400% 100%;animation:shine 1.3s infinite}
+@keyframes shine{0%{background-position:100% 0}100%{background-position:-100% 0}}
+.toasts{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(92%,380px);display:flex;flex-direction:column;gap:8px;z-index:9}
+.toast{background:var(--dark);color:#fff;padding:14px 16px;border-radius:14px;font-size:14px;font-weight:500;box-shadow:0 12px 30px rgba(16,42,86,.3)}
+.toast.success{border-left:4px solid var(--success)}
+.toast.danger{border-left:4px solid var(--danger)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand"><div class="logo">K</div><div>KELAJAK<small>TO'GARAKLARI</small></div></div>
+    <button class="btn ghost sm" id="logoutBtn">Chiqish</button>
+  </div>
+
+  <div id="loading"><div class="skel"></div></div>
+
+  <div id="app" class="hidden">
+    <section class="card">
+      <h2 id="welcome">Xush kelibsiz</h2>
+      <div class="kv"><span>Rol</span><span class="role" id="roleLabel">—</span></div>
+      <div class="kv"><span>Tashkilot ID</span><span id="orgId">—</span></div>
+    </section>
+
+    <!-- Farzandlar: ota-ona va o‘quvchi uchun (Firestore Rules orqali faqat bog‘langanlar ko‘rinadi) -->
+    <section class="card hidden" id="childrenCard">
+      <h2>Bog‘langan o‘quvchilar</h2>
+      <div id="children"></div>
+    </section>
+
+    <!-- Taklif kodi: faqat super_admin va org_admin uchun -->
+    <section class="card hidden" id="inviteCard">
+      <h2>Taklif kodi yaratish</h2>
+      <form id="inviteForm" novalidate>
+        <div class="field hidden" id="orgField" data-f="orgId"><label>Tashkilot ID</label><input class="input" name="orgId" placeholder="Firestore'dagi organizations hujjat ID si"><div class="err">Tashkilot ID kiriting</div></div>
+        <div class="field"><label>Rol</label>
+          <select class="select" name="role" id="roleSelect">
+            <option value="teacher">O‘qituvchi</option>
+            <option value="student">O‘quvchi</option>
+            <option value="parent">Ota-ona</option>
+          </select>
+        </div>
+        <div class="field hidden" id="studentField" data-f="studentId"><label>O‘quvchi ID (Firestore hujjat ID)</label><input class="input" name="studentId"><div class="err">O‘quvchi ID kiriting</div></div>
+        <button class="btn" type="submit" id="inviteBtn">Kod yaratish</button>
+      </form>
+      <div id="codeResult" class="hidden">
+        <div class="code-box"><b id="codeText"></b><button class="btn ghost sm" id="copyBtn">Nusxalash</button></div>
+        <p class="note">Kod 7 kun amal qiladi va faqat bir marta ishlatiladi.</p>
+      </div>
+    </section>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+
+<script type="module">
+import { auth, db, watchSession, logout, callFn, errorText } from "./auth.js";
+import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $ = (s) => document.querySelector(s);
+const ROLE_LABEL = {
+  super_admin: "Super Admin", org_admin: "Tashkilot admini", teacher: "O‘qituvchi",
+  student: "O‘quvchi", parent: "Ota-ona", none: "Rol belgilanmagan"
+};
+
+function toast(msg, type = "") {
+  const el = document.createElement("div");
+  el.className = "toast " + type;
+  el.textContent = msg;
+  $("#toasts").appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+function check(form, name, ok) {
+  form.querySelector(`[data-f="${name}"]`).classList.toggle("invalid", !ok);
+  return ok;
+}
+
+// Sessiya qo‘riqchisi: kirmagan yoki tashkilotsiz foydalanuvchi login sahifasiga yuboriladi
+let inviteReady = false;
+watchSession(async (s) => {
+  if (!s) { location.replace("login.html"); return; }
+  const p = s.profile;
+  if (!p.orgId && p.role !== "super_admin") { location.replace("login.html"); return; }
+
+  $("#welcome").textContent = `Xush kelibsiz, ${p.name || s.user.email}`;
+  $("#roleLabel").textContent = ROLE_LABEL[p.role] || p.role;
+  $("#orgId").textContent = p.orgId || "—";
+
+  if (p.role === "super_admin" || p.role === "org_admin") setupInvite(p);
+  if (p.role === "parent" || p.role === "student") await loadChildren(p);
+
+  $("#loading").classList.add("hidden");
+  $("#app").classList.remove("hidden");
+});
+
+// Farzandlarni faqat Firestore Rules ruxsat bergan bo‘lsa o‘qiydi
+async function loadChildren(p) {
+  $("#childrenCard").classList.remove("hidden");
+  const box = $("#children");
+  if (!p.studentIds.length) {
+    box.innerHTML = '<p class="note">Hozircha bog‘langan o‘quvchi yo‘q. Admin bergan taklif kodini kiriting.</p>';
+    return;
+  }
+  box.innerHTML = "";
+  for (const sid of p.studentIds) {
+    try {
+      const snap = await getDoc(doc(db, `organizations/${p.orgId}/students/${sid}`));
+      const name = snap.exists() ? `${snap.data().first} ${snap.data().last}` : "Topilmadi";
+      box.insertAdjacentHTML("beforeend", `<div class="child"><div class="avatar">${(name[0] || "?").toUpperCase()}</div><div><b>${name}</b><div class="note" style="margin:0">${sid}</div></div></div>`);
+    } catch (e) {
+      toast(errorText(e), "danger");
+    }
+  }
+}
+
+function setupInvite(p) {
+  $("#inviteCard").classList.remove("hidden");
+  if (inviteReady) return;
+  inviteReady = true;
+
+  const isSuper = p.role === "super_admin";
+  const roleSel = $("#roleSelect");
+  if (isSuper) roleSel.insertAdjacentHTML("beforeend", '<option value="org_admin">Tashkilot admini</option>');
+
+  const orgInput = $("#orgField input");
+  $("#orgField").classList.toggle("hidden", !isSuper);
+  if (!isSuper) { orgInput.value = p.orgId; orgInput.readOnly = true; }
+
+  const syncFields = () => {
+    const r = roleSel.value;
+    $("#studentField").classList.toggle("hidden", !(r === "student" || r === "parent"));
+  };
+  roleSel.onchange = syncFields;
+  syncFields();
+
+  $("#inviteForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const orgId = (f.get("orgId") || "").trim();
+    const role = f.get("role");
+    const studentId = (f.get("studentId") || "").trim();
+    const needStudent = role === "student" || role === "parent";
+    const ok = [
+      check(e.target, "orgId", !isSuper || orgId.length > 0),
+      check(e.target, "studentId", !needStudent || studentId.length > 0)
+    ].every(Boolean);
+    if (!ok) return;
+
+    const btn = $("#inviteBtn");
+    btn.disabled = true; btn.textContent = "Yaratilmoqda…";
+    try {
+      const res = await callFn("createInvite", { orgId: isSuper ? orgId : p.orgId, role, studentId: needStudent ? studentId : null });
+      $("#codeText").textContent = res.code;
+      $("#codeResult").classList.remove("hidden");
+      toast("Taklif kodi yaratildi", "success");
+    } catch (err) {
+      toast(errorText(err), "danger");
+    } finally {
+      btn.disabled = false; btn.textContent = "Kod yaratish";
+    }
+  };
+
+  $("#copyBtn").onclick = async () => {
+    try { await navigator.clipboard.writeText($("#codeText").textContent); toast("Nusxalandi", "success"); }
+    catch { toast("Nusxalab bo‘lmadi", "danger"); }
+  };
+}
+
+$("#logoutBtn").onclick = () => logout();
+</script>
+</body>
+</html>
